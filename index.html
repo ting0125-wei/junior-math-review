@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>📐 國中數學總複習</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+tailwind.config = { darkMode: 'class' };
+</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+  #content h2 { font-size:1.25rem; font-weight:700; margin:.5rem 0 .75rem; }
+  #content h3 { font-size:1.1rem; font-weight:700; margin:.5rem 0; }
+  #content p { margin:.4rem 0; line-height:1.8; }
+  #content ul { list-style:disc; padding-left:1.4rem; line-height:1.9; }
+  #content ol { list-style:decimal; padding-left:1.4rem; line-height:1.9; }
+  #content table { display:block; max-width:100%; overflow-x:auto; border-collapse:collapse; margin:.75rem 0; }
+  #content th, #content td { border:1px solid #94a3b8; padding:.4rem .7rem; }
+  #content th { background:rgba(99,102,241,.15); }
+  #content svg:not(.katex svg), #content img { max-width:100%; }
+  .cloze { color:#dc2626; font-weight:700; border-bottom:2px dashed currentColor; padding:0 .2em; }
+  .dark .cloze { color:#fca5a5; }
+  body.masked .cloze:not(.peek), body.masked .cloze:not(.peek) * { color:transparent !important; }
+  body.masked .cloze:not(.peek) { background:#94a3b8; border-radius:4px; cursor:pointer; user-select:none; }
+  body.masked .cloze.peek { cursor:pointer; }
+  .katex-display { overflow-x:auto; overflow-y:hidden; }
+</style>
+<script>
+/*
+ * ===== 外掛資料標準格式 =====
+ * 1. 單元補充包（例：math_sup1.js）：
+ *    window.MATH_SUP = window.MATH_SUP || {};
+ *    window.MATH_SUP.math1 = {
+ *      tips: [ '解題小偏方內容...' ],
+ *      questions: [{ id: 'sup1-001', src: '參考書精選', q: '...', opts: [...], ans: 0, exp: '...' }]
+ *    };
+ *
+ * 2. 模擬試題包（例：math_mock1.js）：
+ *    window.MATH_MOCK = window.MATH_MOCK || {};
+ *    window.MATH_MOCK.mock1 = {
+ *      title: '會考模擬試題（一）',
+ *      questions: [{ id: 'mock1-01', src: '模擬試題一', unitHint: 'Unit 1 因數與倍數', q: '...', opts: [...], ans: 0, exp: '...' }]
+ *    };
+ */
+window.MATH_DATA = window.MATH_DATA || {};
+window.MATH_SUP = window.MATH_SUP || {};
+window.MATH_MOCK = window.MATH_MOCK || {};
+
+var BC = 'rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 mb-4';
+var TP = 'rounded-lg p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-300';
+var SP = 'rounded-lg p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300';
+var IN = 'w-full rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1';
+
+try {
+  const t = localStorage.getItem('math_theme');
+  if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches))
+    document.documentElement.classList.add('dark');
+} catch (e) {}
+</script>
+</head>
+<body class="bg-slate-100 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen">
+
+<header class="fixed top-0 inset-x-0 h-14 z-30 flex items-center gap-2 px-2 sm:px-4 bg-indigo-700 dark:bg-slate-950 text-white shadow">
+  <button id="menuBtn" class="md:hidden text-2xl px-1" aria-label="選單">☰</button>
+  <h1 class="font-bold text-sm sm:text-lg truncate mr-auto">📐 國中數學總複習</h1>
+  <button id="maskBtn" class="hbtn">🙈<span class="hidden lg:inline"> 背誦遮罩：</span><span id="maskState">關</span></button>
+  <button id="wrongBtn" class="hbtn">📝<span class="hidden lg:inline"> 錯題本</span> (<span id="wrongCount">0</span>)</button>
+  <button id="examBtn" class="hbtn">🎯<span class="hidden lg:inline"> 模擬測驗</span></button>
+  <button id="themeBtn" class="hbtn" aria-label="深色模式"></button>
+</header>
+
+<div id="overlay" class="hidden fixed inset-0 top-14 bg-black/50 z-10 md:hidden"></div>
+<aside id="sidebar" class="fixed top-14 bottom-0 left-0 w-72 z-20 overflow-y-auto p-3 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 -translate-x-full md:translate-x-0 transition-transform"></aside>
+
+<main class="pt-14 md:pl-72">
+  <div id="content" class="max-w-4xl mx-auto p-4"></div>
+</main>
+
+<script>
+const GROUPS = [
+  ['數與代數', [[1,'因數與倍數'],[2,'數線與絕對值'],[3,'數的四則運算與科學記號'],[4,'一元一次方程式'],[5,'一元一次不等式'],[6,'二元一次聯立方程式'],[8,'比與比例式'],[9,'二次方根與商高定理'],[10,'多項式'],[11,'乘法公式與因式分解'],[12,'一元二次方程式'],[13,'數形關係、等差數列與級數']]],
+  ['幾何與圖形', [[14,'平面圖形的基本性質'],[15,'立體圖形的基本性質'],[16,'垂直、平分與平行'],[17,'四邊形的幾何推理'],[18,'三角形的幾何推理'],[19,'相似形'],[20,'圓形']]],
+  ['函數與統計', [[7,'直角座標與二元一次方程式圖形'],[21,'二次函數'],[22,'統計圖表與機率']]]
+];
+const TITLES = {};
+GROUPS.forEach(g => g[1].forEach(([n, t]) => TITLES['math' + n] = `Unit ${n} ${t}`));
+const TABS = { notes:'📖 核心觀念與公式', traps:'⚠️ 易錯陷阱與解題小偏方', lab:'🧮 互動計算與模擬器', questions:'✍️ 精選題庫與詳解' };
+const SOURCES = ['十分鐘即時練習','基本觀念題','歷屆基測題','模擬趨勢題','進階練習題','參考書精選'];
+const WKEY = 'math_wrong_book';
+const srcGroup = s => /十分鐘/.test(s) ? '十分鐘即時練習'
+  : /歷屆/.test(s) ? '歷屆基測題'
+  : /模擬(學力|趨勢)/.test(s) ? '模擬趨勢題'
+  : /進階/.test(s) ? '進階練習題' : s;
+const $id = id => document.getElementById(id);
+const content = $id('content');
+let current = 'math1', tab = 'notes', view = 'unit';
+
+let wrong = {};
+try { wrong = JSON.parse(localStorage.getItem(WKEY)) || {}; } catch (e) {}
+
+/* 自動合併外掛補充包至主線資料 */
+function mergeSupplements() {
+  Object.entries(window.MATH_SUP || {}).forEach(([id, sup]) => {
+    if (!sup) return;
+    if (!window.MATH_DATA[id]) {
+      window.MATH_DATA[id] = { notes: '', traps: [], lab: '', questions: [] };
+    }
+    const base = window.MATH_DATA[id];
+    base._hasSup = true;
+
+    if (Array.isArray(sup.tips) && sup.tips.length) {
+      const tipHtml = sup.tips.map(t => `<li class="${SP} mb-3 list-none">💡 <b>補充小偏方：</b>${t}</li>`).join('');
+      if (Array.isArray(base.traps)) {
+        base.traps = base.traps.map(t => `<li class="${TP} mb-3 list-none">⚠️ ${t}</li>`).join('') + tipHtml;
+      } else {
+        base.traps = (base.traps || '') + `<div class="mt-4 pt-3 border-t border-slate-300 dark:border-slate-700"><h3 class="text-emerald-700 dark:text-emerald-400">📚 參考書精選・解題小偏方</h3><ul>${tipHtml}</ul></div>`;
+      }
+    }
+
+    if (Array.isArray(sup.questions) && sup.questions.length) {
+      base.questions = base.questions || [];
+      const existIds = new Set(base.questions.map(q => q.id).filter(Boolean));
+      sup.questions.forEach((q, idx) => {
+        const qid = q.id || `${id}-sup-${idx + 1}`;
+        if (!existIds.has(qid)) {
+          base.questions.push({ ...q, id: qid, src: q.src || '參考書精選' });
+          existIds.add(qid);
+        }
+      });
+    }
+  });
+}
+
+function el(tag, cls, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+function renderMath() {
+  if (window.renderMathInElement) renderMathInElement(document.body, {
+    delimiters: [{left:'$$', right:'$$', display:true}, {left:'$', right:'$', display:false}],
+    throwOnError: false
+  });
+}
+
+function saveWrong() {
+  try { localStorage.setItem(WKEY, JSON.stringify(wrong)); } catch (e) {}
+  $id('wrongCount').textContent = Object.keys(wrong).length;
+}
+
+function record(item, ok) {
+  if (ok) delete wrong[item.key];
+  else wrong[item.key] = { unit: item.unit, q: item.q };
+  saveWrong();
+}
+
+function unitItems(id) {
+  if (window.MATH_MOCK[id]) {
+    const m = window.MATH_MOCK[id];
+    return (m.questions || []).map((q, i) => ({ unit: id, unitLabel: m.title || id, q, key: `${id}::${q.id ?? i}` }));
+  }
+  return (window.MATH_DATA[id]?.questions || []).map((q, i) => ({ unit: id, unitLabel: TITLES[id] || id, q, key: `${id}::${q.id ?? i}` }));
+}
+
+const answerIndex = q => /^[A-Z]$/i.test(q.ans) ? String(q.ans).toUpperCase().charCodeAt(0) - 65 : Number(q.ans);
+
+/* 題目卡片：exam 模式下，交卷後才顯示對錯 */
+function card(item, num, exam) {
+  const q = item.q, box = el('article', BC);
+  box.dataset.src = srcGroup(q.src || '');
+  const unitTag = q.unitHint ? `${item.unitLabel || TITLES[item.unit] || item.unit}（${q.unitHint}）` : (item.unitLabel || TITLES[item.unit] || item.unit);
+  box.append(el('div', 'text-xs text-slate-500 dark:text-slate-400 mb-1', `${unitTag}　｜　${q.src || '未分類'}`));
+  box.append(el('div', 'font-medium mb-3 leading-8', `${num}. ${q.q}`));
+  if (q.img) box.append(el('div', 'mb-3 overflow-x-auto', q.img.trim().startsWith('<') ? q.img : `<img src="${q.img}" alt="題目附圖">`));
+  const base = 'block w-full text-left rounded-lg border px-3 py-2 mb-2 ';
+  const idle = base + 'border-slate-300 dark:border-slate-600 hover:bg-indigo-50 dark:hover:bg-slate-700';
+  const exp = el('div', TP + ' hidden mt-2 leading-8');
+  let picked = null;
+  const btns = (q.opts || []).map((o, i) => {
+    const b = el('button', idle, `(${String.fromCharCode(65 + i)}) ${o}`);
+    b.onclick = () => {
+      picked = i;
+      if (!exam) return box.reveal();
+      btns.forEach((x, j) => x.className = j === i ? base + 'border-indigo-500 bg-indigo-100 dark:bg-indigo-900' : idle);
+    };
+    box.append(b);
+    return b;
+  });
+  box.append(exp);
+  box.reveal = () => {
+    const a = answerIndex(q), ok = picked === a;
+    btns.forEach((b, i) => {
+      b.disabled = true;
+      b.className = base + (i === a ? 'border-green-500 bg-green-100 dark:bg-green-900/60'
+        : i === picked ? 'border-red-500 bg-red-100 dark:bg-red-900/60'
+        : 'border-slate-300 dark:border-slate-600 opacity-60');
+    });
+    const verdict = ok ? '✅ 答對了！' : picked === null ? '⚪ 未作答' : '❌ 答錯了';
+    exp.innerHTML = `<b>${verdict}　正確答案：(${String.fromCharCode(65 + a)})</b><div>${q.exp || '本題尚無詳解。'}</div>`;
+    exp.classList.remove('hidden');
+    record(item, ok);
+    renderMath();
+    return ok;
+  };
+  return box;
+}
+
+function buildSidebar() {
+  const side = $id('sidebar');
+  side.innerHTML = '';
+  GROUPS.forEach(([name, units]) => {
+    side.append(el('h2', 'text-xs font-bold text-indigo-600 dark:text-indigo-300 mt-3 mb-1 px-2', `【${name}】`));
+    units.forEach(([n]) => {
+      const id = 'math' + n, d = window.MATH_DATA[id], loaded = !!d;
+      const active = view === 'unit' && id === current;
+      const badge = !loaded
+        ? '<span class="shrink-0 text-xs border rounded px-1">待匯入</span>'
+        : d._hasSup
+        ? '<span class="shrink-0 text-xs bg-emerald-600 text-white rounded px-1.5 py-0.5">+補充</span>'
+        : '';
+      const b = el('button', `w-full flex items-center justify-between gap-2 text-left text-sm rounded-lg px-2 py-2 ${active ? 'bg-indigo-600 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-700'} ${loaded ? '' : 'opacity-50'}`,
+        `<span class="truncate">${TITLES[id]}</span>${badge}`);
+      b.onclick = () => { current = id; tab = 'notes'; showUnit(); toggleMenu(false); scrollTo(0, 0); };
+      side.append(b);
+    });
+  });
+}
+
+function showUnit() {
+  view = 'unit';
+  buildSidebar();
+  const d = window.MATH_DATA[current];
+  content.innerHTML = `<h2>${TITLES[current]}</h2>`;
+  const bar = el('nav', 'flex gap-2 overflow-x-auto mb-4 pb-1');
+  Object.entries(TABS).forEach(([k, label]) => {
+    const b = el('button', `whitespace-nowrap rounded-full px-3 py-1.5 text-sm ${k === tab ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600'}`, label);
+    b.onclick = () => { tab = k; showUnit(); };
+    bar.append(b);
+  });
+  const panel = el('section');
+  content.append(bar, panel);
+
+  if (!d) {
+    panel.append(el('div', TP, `📦 本單元待匯入。請將 <b>math_unit${current.slice(4)}.js</b> 放在與 index.html 相同的資料夾後重新整理。`));
+  } else if (tab === 'questions') {
+    showQuestions(panel);
+  } else {
+    const data = d[tab];
+    if (tab === 'traps' && Array.isArray(data))
+      data.forEach(t => panel.append(el('div', TP + ' mb-3', t)));
+    else
+      panel.innerHTML = data || `<div class="${BC}">此分頁尚無內容。</div>`;
+    if (tab === 'lab' && typeof d.labInit === 'function') {
+      try { d.labInit(panel); }
+      catch (e) { console.error(e); panel.append(el('div', TP, '互動工具初始化失敗，請檢查單元檔。')); }
+    }
+  }
+  renderMath();
+}
+
+function showQuestions(panel) {
+  const items = unitItems(current);
+  if (!items.length) return panel.append(el('div', BC, '本單元尚無題目。'));
+  const filters = el('div', 'flex flex-wrap gap-2 mb-4');
+  const list = el('div');
+  const cards = items.map((it, i) => card(it, i + 1));
+  const empty = el('div', BC + ' hidden', '此來源目前沒有題目。');
+  list.append(...cards, empty);
+  ['全部', ...new Set([...SOURCES, ...items.map(i => srcGroup(i.q.src || '')).filter(Boolean)])].forEach(src => {
+    const count = src === '全部' ? items.length : items.filter(i => srcGroup(i.q.src || '') === src).length;
+    if (src !== '全部' && count === 0) return;
+    const b = el('button', '', `${src} (${count})`);
+    const off = 'text-sm rounded-lg border px-2 py-1 border-slate-300 dark:border-slate-600';
+    b.className = src === '全部' ? off + ' bg-indigo-600 text-white' : off;
+    b.onclick = () => {
+      [...filters.children].forEach(x => x.className = off);
+      b.className = off + ' bg-indigo-600 text-white';
+      cards.forEach(c => c.classList.toggle('hidden', src !== '全部' && c.dataset.src !== src));
+      empty.classList.toggle('hidden', count > 0);
+      renderMath();
+    };
+    filters.append(b);
+  });
+  panel.append(filters, list);
+}
+
+function showWrong() {
+  view = 'wrong';
+  buildSidebar();
+  const items = Object.entries(wrong).map(([key, v]) =>
+    unitItems(v.unit).find(i => i.key === key) || { key, unit: v.unit, unitLabel: window.MATH_MOCK[v.unit]?.title || TITLES[v.unit], q: v.q });
+  content.innerHTML = `<h2>📝 錯題本（${items.length} 題）</h2><p>答對的題目會自動移出錯題本。</p>`;
+  if (!items.length) content.append(el('div', BC, '🎉 目前沒有錯題！'));
+  else {
+    const again = el('button', 'btn mr-2 mb-4', '🔄 重新練習');
+    again.onclick = showWrong;
+    const clear = el('button', 'btn mb-4', '🗑️ 清空錯題本');
+    clear.onclick = () => { if (confirm('確定清空錯題本？')) { wrong = {}; saveWrong(); showWrong(); } };
+    content.append(again, clear, ...items.map((it, i) => card(it, i + 1)));
+  }
+  styleButtons();
+  renderMath();
+  scrollTo(0, 0);
+}
+
+function showExam(mode = 'random') {
+  view = 'exam';
+  buildSidebar();
+  const mocks = Object.entries(window.MATH_MOCK || {}).filter(([, m]) => m && Array.isArray(m.questions) && m.questions.length);
+
+  content.innerHTML = `<h2>🎯 模擬測驗中心</h2>`;
+
+  const modeBar = el('div', 'flex flex-wrap gap-2 mb-4');
+  const modes = [['random', '🎲 跨單元隨機抽題 (25題)'], ...mocks.map(([k, m]) => [k, `📄 ${m.title || k} (${m.questions.length}題)`])];
+  modes.forEach(([k, label]) => {
+    const b = el('button', `text-sm rounded-lg border px-3 py-1.5 ${mode === k ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 hover:bg-indigo-50 dark:hover:bg-slate-700'}`, label);
+    b.onclick = () => showExam(k);
+    modeBar.append(b);
+  });
+  content.append(modeBar);
+
+  let items = [];
+  if (mode === 'random') {
+    const pool = Object.keys(TITLES).flatMap(unitItems);
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    items = pool.slice(0, 25);
+    if (!items.length) return content.append(el('div', TP, '尚未載入任何題庫，請先匯入單元檔。'));
+    if (items.length < 25) content.append(el('div', TP + ' mb-3', '已載入題庫不足 25 題，本次使用全部題目。'));
+  } else {
+    items = unitItems(mode);
+    if (!items.length) return content.append(el('div', TP, '此模擬試題尚無題目。'));
+  }
+
+  const cards = items.map((it, i) => card(it, i + 1, true));
+  const result = el('div', BC + ' hidden text-xl font-bold text-center');
+  const submit = el('button', 'btn w-full mb-4', '📤 交卷計分');
+  submit.onclick = () => {
+    if (submit.dataset.done) return showExam(mode);
+    if (!confirm('確定交卷？未作答題目將視為答錯。')) return;
+    const score = cards.filter(c => c.reveal()).length;
+    result.textContent = `得分：${Math.round(score / items.length * 100)} 分（答對 ${score} / ${items.length} 題）`;
+    result.classList.remove('hidden');
+    submit.dataset.done = '1';
+    submit.textContent = mode === 'random' ? '🔄 重新抽題' : '🔄 重新測驗';
+    result.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  content.append(result, ...cards, submit);
+  styleButtons();
+  renderMath();
+  scrollTo(0, 0);
+}
+
+function styleButtons() {
+  content.querySelectorAll('.btn').forEach(b =>
+    b.classList.add('rounded-lg', 'bg-indigo-600', 'hover:bg-indigo-500', 'text-white', 'px-4', 'py-2'));
+}
+
+function toggleMenu(open) {
+  const side = $id('sidebar');
+  open = open ?? side.classList.contains('-translate-x-full');
+  side.classList.toggle('-translate-x-full', !open);
+  $id('overlay').classList.toggle('hidden', !open);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  mergeSupplements();
+  document.querySelectorAll('.hbtn').forEach(b =>
+    b.classList.add('rounded-lg', 'bg-white/15', 'hover:bg-white/25', 'px-2', 'py-1', 'text-sm', 'whitespace-nowrap'));
+  const themeIcon = () => $id('themeBtn').textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
+  $id('themeBtn').onclick = () => {
+    const dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('math_theme', dark ? 'dark' : 'light'); } catch (e) {}
+    themeIcon();
+  };
+  $id('maskBtn').onclick = () => {
+    const on = document.body.classList.toggle('masked');
+    $id('maskState').textContent = on ? '開' : '關';
+    document.querySelectorAll('.cloze.peek').forEach(c => c.classList.remove('peek'));
+  };
+  content.addEventListener('click', e => {
+    const c = e.target.closest('.cloze');
+    if (c && document.body.classList.contains('masked')) {
+      e.preventDefault();
+      e.stopPropagation();
+      c.classList.toggle('peek');
+    }
+  }, true);
+  $id('menuBtn').onclick = () => toggleMenu();
+  $id('overlay').onclick = () => toggleMenu(false);
+  $id('wrongBtn').onclick = () => { toggleMenu(false); showWrong(); };
+  $id('examBtn').onclick = () => { toggleMenu(false); showExam('random'); };
+  themeIcon();
+  saveWrong();
+  showUnit();
+});
+</script>
+
+<!-- 主線單元檔 -->
+<script src="math_unit1.js" onerror="this.remove()"></script>
+<script src="math_unit2.js" onerror="this.remove()"></script>
+<script src="math_unit3.js" onerror="this.remove()"></script>
+<script src="math_unit4.js" onerror="this.remove()"></script>
+<script src="math_unit5.js" onerror="this.remove()"></script>
+<script src="math_unit6.js" onerror="this.remove()"></script>
+<script src="math_unit7.js" onerror="this.remove()"></script>
+<script src="math_unit8.js" onerror="this.remove()"></script>
+<script src="math_unit9.js" onerror="this.remove()"></script>
+<script src="math_unit10.js" onerror="this.remove()"></script>
+<script src="math_unit11.js" onerror="this.remove()"></script>
+<script src="math_unit12.js" onerror="this.remove()"></script>
+<script src="math_unit13.js" onerror="this.remove()"></script>
+<script src="math_unit14.js" onerror="this.remove()"></script>
+<script src="math_unit15.js" onerror="this.remove()"></script>
+<script src="math_unit16.js" onerror="this.remove()"></script>
+<script src="math_unit17.js" onerror="this.remove()"></script>
+<script src="math_unit18.js" onerror="this.remove()"></script>
+<script src="math_unit19.js" onerror="this.remove()"></script>
+<script src="math_unit20.js" onerror="this.remove()"></script>
+<script src="math_unit21.js" onerror="this.remove()"></script>
+<script src="math_unit22.js" onerror="this.remove()"></script>
+
+<!-- 參考書外掛補充包 -->
+<script src="math_sup1.js" onerror="this.remove()"></script>
+<script src="math_sup2.js" onerror="this.remove()"></script>
+<script src="math_sup3.js" onerror="this.remove()"></script>
+<script src="math_sup4.js" onerror="this.remove()"></script>
+<script src="math_sup5.js" onerror="this.remove()"></script>
+<script src="math_sup6.js" onerror="this.remove()"></script>
+<script src="math_sup7.js" onerror="this.remove()"></script>
+<script src="math_sup8.js" onerror="this.remove()"></script>
+<script src="math_sup9.js" onerror="this.remove()"></script>
+<script src="math_sup10.js" onerror="this.remove()"></script>
+<script src="math_sup11.js" onerror="this.remove()"></script>
+<script src="math_sup12.js" onerror="this.remove()"></script>
+<script src="math_sup13.js" onerror="this.remove()"></script>
+<script src="math_sup14.js" onerror="this.remove()"></script>
+<script src="math_sup15.js" onerror="this.remove()"></script>
+<script src="math_sup16.js" onerror="this.remove()"></script>
+<script src="math_sup17.js" onerror="this.remove()"></script>
+<script src="math_sup18.js" onerror="this.remove()"></script>
+<script src="math_sup19.js" onerror="this.remove()"></script>
+<script src="math_sup20.js" onerror="this.remove()"></script>
+<script src="math_sup21.js" onerror="this.remove()"></script>
+<script src="math_sup22.js" onerror="this.remove()"></script>
+
+<!-- 模擬試題包 -->
+<script src="math_mock1.js" onerror="this.remove()"></script>
+<script src="math_mock2.js" onerror="this.remove()"></script>
+</body>
+</html>
